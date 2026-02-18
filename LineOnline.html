@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система учета сотрудников онлайн</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .date-filter {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .date-filter input {
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            width: 200px;
+        }
+        .add-employee {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .add-employee input {
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #4CAF50;
+            border-radius: 5px;
+            width: 300px;
+            margin-right: 10px;
+        }
+        .add-employee button {
+            padding: 12px 24px;
+            font-size: 16px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .add-employee button:hover {
+            background: #45a049;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section h2 {
+            color: #333;
+            border-bottom: 3px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .next-employee {
+            background-color: #fff3cd !important;
+            border-left: 5px solid #ffc107;
+        }
+        .next-badge {
+            background: #ffc107;
+            color: #856404;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status-online {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .status-offline {
+            color: #f44336;
+            font-weight: bold;
+        }
+        .btn {
+            padding: 6px 12px;
+            margin: 1px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: opacity 0.2s;
+        }
+        .btn-plus {
+            background: #2196F3;
+            color: white;
+        }
+        .btn-minus {
+            background: #ff9800;
+            color: white;
+        }
+        .btn-offline {
+            background: #f44336;
+            color: white;
+        }
+        .btn-online {
+            background: #4CAF50;
+            color: white;
+        }
+        .btn-delete {
+            background: #9C27B0;
+            color: white;
+            font-size: 12px;
+            padding: 4px 8px;
+        }
+        .btn:hover {
+            opacity: 0.8;
+        }
+        .requests {
+            font-weight: bold;
+            font-size: 18px;
+            color: #2196F3;
+        }
+        .empty {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            padding: 40px;
+        }
+        /* ✅ ТОЛЬКО ТАБЛИЦЫ ОБНОВЛЯЮТСЯ - БЕЗ МЕРЦАНИЯ */
+        .table-container {
+            min-height: 200px;
+            position: relative;
+        }
+        .table-wrapper {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .table-updating {
+            opacity: 0.5;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .modal h3 {
+            color: #f44336;
+            margin-bottom: 20px;
+        }
+        .modal input {
+            width: 200px;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .modal .btn-group {
+            margin-top: 20px;
+        }
+        .modal button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .confirm-btn {
+            background: #f44336;
+            color: white;
+        }
+        .cancel-btn {
+            background: #ddd;
+            color: #333;
+        }
+        .status-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4CAF50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .status-updating {
+            opacity: 1;
+            background: #ff9800;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Система учета сотрудников онлайн</h1>
+            <p>Текущая дата: <span id="currentDate"></span></p>
+        </div>
+
+        <div class="date-filter">
+            <label>Фильтр по дням:</label>
+            <input type="date" id="dateFilter" onchange="filterByDate()">
+        </div>
+
+        <div class="add-employee">
+            <input type="text" id="employeeName" placeholder="Введите ФИО для выхода в линию" onkeypress="handleEnter(event)">
+            <button onclick="addEmployee()">Выйти в линию</button>
+        </div>
+
+        <div class="section">
+            <h2>Сотрудники онлайн (<span id="onlineCount">0</span>)</h2>
+            <div id="onlineContainer" class="table-container">
+                <div class="table-wrapper" id="onlineWrapper">
+                    <table id="onlineEmployees">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>ФИО</th>
+                                <th>Статус</th>
+                                <th>Кол-во заявок</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="onlineBody"></tbody>
+                    </table>
+                </div>
+                <div class="status-indicator" id="onlineStatus">Обновление...</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Сотрудники оффлайн (<span id="offlineCount">0</span>)</h2>
+            <div id="offlineContainer" class="table-container">
+                <div class="table-wrapper" id="offlineWrapper">
+                    <table id="offlineEmployees">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>ФИО</th>
+                                <th>Заявки за день</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="offlineBody"></tbody>
+                    </table>
+                </div>
+                <div class="status-indicator" id="offlineStatus">Обновление...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно удаления -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h3>⚠️ Удаление сотрудника</h3>
+            <p><strong id="deleteEmployeeName"></strong> будет полностью удален из записей за этот день.</p>
+            <p>Эта операция необратима!</p>
+            <input type="password" id="deletePassword" placeholder="Введите пароль" maxlength="9">
+            <div class="btn-group">
+                <button class="confirm-btn" onclick="confirmDelete()">Удалить</button>
+                <button class="cancel-btn" onclick="closeModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Пароль для удаления
+        const DELETE_PASSWORD = '147896325';
+        let employees = JSON.parse(localStorage.getItem('employees')) || {};
+        let currentDate = new Date().toISOString().split('T')[0];
+        let employeeToDelete = null;
+        let dateKeyToDelete = null;
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('dateFilter').value = currentDate;
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('ru-RU');
+            updateTables();
+        });
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                addEmployee();
+            }
+        }
+
+        function addEmployee() {
+            const nameInput = document.getElementById('employeeName');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('Введите ФИО');
+                return;
+            }
+
+            const dateKey = document.getElementById('dateFilter').value;
+            if (!employees[dateKey]) {
+                employees[dateKey] = {};
+            }
+
+            if (!employees[dateKey][name]) {
+                employees[dateKey][name] = {
+                    status: 'online',
+                    requests: 0
+                };
+                saveData();
+                nameInput.value = '';
+                updateTables();
+            } else {
+                alert('Сотрудник уже добавлен');
+            }
+        }
+
+        function updateEmployeeRequests(name, dateKey, change) {
+            if (employees[dateKey] && employees[dateKey][name]) {
+                employees[dateKey][name].requests = Math.max(0, employees[dateKey][name].requests + change);
+                saveData();
+                updateTables();
+            }
+        }
+
+        function goOffline(name, dateKey) {
+            if (employees[dateKey] && employees[dateKey][name]) {
+                employees[dateKey][name].status = 'offline';
+                saveData();
+                updateTables();
+            }
+        }
+
+        function goOnline(name, dateKey) {
+            if (employees[dateKey] && employees[dateKey][name]) {
+                employees[dateKey][name].status = 'online';
+                saveData();
+                updateTables();
+            }
+        }
+
+        function showDeleteModal(name, dateKey) {
+            employeeToDelete = name;
+            dateKeyToDelete = dateKey;
+            document.getElementById('deleteEmployeeName').textContent = name;
+            document.getElementById('deletePassword').value = '';
+            document.getElementById('deleteModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+            employeeToDelete = null;
+            dateKeyToDelete = null;
+        }
+
+        function confirmDelete() {
+            const password = document.getElementById('deletePassword').value;
+            if (password === DELETE_PASSWORD) {
+                if (employees[dateKeyToDelete] && employees[dateKeyToDelete][employeeToDelete]) {
+                    delete employees[dateKeyToDelete][employeeToDelete];
+                    if (Object.keys(employees[dateKeyToDelete]).length === 0) {
+                        delete employees[dateKeyToDelete];
+                    }
+                    saveData();
+                    updateTables();
+                    closeModal();
+                    alert('Сотрудник успешно удален!');
+                }
+            } else {
+                alert('Неверный пароль!');
+                document.getElementById('deletePassword').value = '';
+                document.getElementById('deletePassword').focus();
+            }
+        }
+
+        // ✅ ГЛАДКОЕ ОБНОВЛЕНИЕ БЕЗ МЕРЦАНИЯ
+        function updateTables() {
+            const dateKey = document.getElementById('dateFilter').value;
+            
+            // Показываем индикатор обновления ТОЛЬКО для таблиц
+            const onlineWrapper = document.getElementById('onlineWrapper');
+            const offlineWrapper = document.getElementById('offlineWrapper');
+            const onlineStatus = document.getElementById('onlineStatus');
+            const offlineStatus = document.getElementById('offlineStatus');
+            
+            onlineWrapper.classList.add('table-updating');
+            offlineWrapper.classList.add('table-updating');
+            onlineStatus.classList.add('status-updating');
+            offlineStatus.classList.add('status-updating');
+
+            // ✅ Обновляем ТОЛЬКО tbody - заголовки остаются!
+            setTimeout(() => {
+                const onlineBody = document.getElementById('onlineBody');
+                const offlineBody = document.getElementById('offlineBody');
+
+                // ✅ Очищаем только содержимое строк
+                onlineBody.innerHTML = '';
+                offlineBody.innerHTML = '';
+
+                if (!employees[dateKey] || Object.keys(employees[dateKey]).length === 0) {
+                    onlineBody.innerHTML = '<tr><td colspan="5" class="empty">Нет сотрудников за выбранный день</td></tr>';
+                    document.getElementById('onlineCount').textContent = '0';
+                    document.getElementById('offlineCount').textContent = '0';
+                } else {
+                    let onlineCount = 0;
+                    let offlineCount = 0;
+
+                    // ✅ СОРТИРОВКА ОНЛАЙН по заявкам (меньше = выше)
+                    let onlineEmployees = [];
+                    Object.keys(employees[dateKey]).forEach(name => {
+                        const emp = employees[dateKey][name];
+                        if (emp.status === 'online') {
+                            onlineEmployees.push({name: name, emp: emp});
+                        }
+                    });
+                    onlineEmployees.sort((a, b) => a.emp.requests - b.emp.requests);
+
+                    // Заполняем онлайн таблицу
+                    onlineEmployees.forEach((item, index) => {
+                        const name = item.name;
+                        const emp = item.emp;
+                        onlineCount++;
+                        const safeName = name.replace(/'/g, "\\'");
+                        const row = onlineBody.insertRow();
+                        const isNextEmployee = index === 0;
+                        row.className = isNextEmployee ? 'next-employee' : '';
+                        
+                        row.innerHTML = `
+                            <td>${onlineCount}</td>
+                            <td>
+                                ${name}
+                                ${isNextEmployee ? '<span class="next-badge">⭐ Следующий</span>' : ''}
+                            </td>
+                            <td><span class="status-online">Онлайн</span></td>
+                            <td><span class="requests">${emp.requests}</span></td>
+                            <td>
+                                <button class="btn btn-plus" onclick="updateEmployeeRequests('${safeName}', '${dateKey}', 1)">+Заявка</button>
+                                <button class="btn btn-minus" onclick="updateEmployeeRequests('${safeName}', '${dateKey}', -1)">-Заявка</button>
+                                <button class="btn btn-offline" onclick="goOffline('${safeName}', '${dateKey}')">Выйти</button>
+                                <button class="btn btn-delete" onclick="showDeleteModal('${safeName}', '${dateKey}')">Удалить</button>
+                            </td>
+                        `;
+                    });
+
+                    // Оффлайн таблица
+                    Object.keys(employees[dateKey]).forEach(name => {
+                        const emp = employees[dateKey][name];
+                        if (emp.status === 'offline') {
+                            offlineCount++;
+                            const safeName = name.replace(/'/g, "\\'");
+                            const row = offlineBody.insertRow();
+                            row.innerHTML = `
+                                <td>${offlineCount}</td>
+                                <td>${name}</td>
+                                <td>${emp.requests}</td>
+                                <td>
+                                    <button class="btn btn-online" onclick="goOnline('${safeName}', '${dateKey}')">В линию</button>
+                                    <button class="btn btn-delete" onclick="showDeleteModal('${safeName}', '${dateKey}')">Удалить</button>
+                                </td>
+                            `;
+                        }
+                    });
+
+                    document.getElementById('onlineCount').textContent = onlineCount;
+                    document.getElementById('offlineCount').textContent = offlineCount;
+                }
+
+                // ✅ Убираем эффекты обновления
+                onlineWrapper.classList.remove('table-updating');
+                offlineWrapper.classList.remove('table-updating');
+                onlineStatus.classList.remove('status-updating');
+                offlineStatus.classList.remove('status-updating');
+                
+            }, 50); // Быстрое обновление
+        }
+
+        function filterByDate() {
+            updateTables();
+        }
+
+        function saveData() {
+            localStorage.setItem('employees', JSON.stringify(employees));
+        }
+
+        // Закрытие модального окна
+        window.onclick = function(event) {
+            const modal = document.getElementById('deleteModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // ✅ УБАВЛЕННАЯ ЧАСТОТА ОБНОВЛЕНИЯ: каждые 15 секунд
+        setInterval(updateTables, 15000);
+        window.addEventListener('focus', updateTables);
+
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter' && document.getElementById('deleteModal').style.display === 'block') {
+                confirmDelete();
+            }
+        });
+    </script>
+</body>
+</html>
